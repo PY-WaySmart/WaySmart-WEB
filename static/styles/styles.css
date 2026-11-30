@@ -5,17 +5,17 @@
 @import url('https://fonts.googleapis.com/css2?family=Outfit:wght@600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600&family=JetBrains+Mono:wght@500;700&display=swap');
 
 :root {
-    --bg-abyss: #060b19;
-    --bg-navy: #0b1636;
-    --bg-cobalt: #1d4ed8;
-    --bg-royal: #2563eb;
-    --cyan-bright: #38bdf8;
+    --bg-abyss: #07142B;
+    --bg-navy: #0A1D3F;
+    --bg-cobalt: #2563EB;
+    --bg-royal: #3B82F6;
+    --cyan-bright: #60A5FA;
     --green-pulse: #22c55e;
 
     --white: #ffffff;
     --ice-muted: #cbd5e1;
-    --glass-surface: rgba(11, 22, 54, 0.68);
-    --glass-border: rgba(56, 189, 248, 0.22);
+    --glass-surface: rgba(10, 29, 63, 0.68);
+    --glass-border: rgba(59, 130, 246, 0.25);
 
     --font-display: 'Outfit', sans-serif;
     --font-body: 'Plus Jakarta Sans', sans-serif;
@@ -23,7 +23,9 @@
 }
 
 body {
-    background: linear-gradient(135deg, var(--bg-abyss) 0%, var(--bg-navy) 55%, #132a63 100%);
+    background:
+        radial-gradient(ellipse at 50% 20%, rgba(37, 99, 235, 0.2), transparent 55%),
+        linear-gradient(135deg, var(--bg-abyss) 0%, var(--bg-navy) 55%, #0F2B5B 100%);
     background-attachment: fixed;
     color: var(--white);
     font-family: var(--font-body);
@@ -39,7 +41,7 @@ body::before {
     right: -12%;
     width: 58vw;
     height: 130vh;
-    background: linear-gradient(160deg, rgba(37, 99, 235, 0.42) 0%, rgba(29, 78, 216, 0.14) 70%, transparent 100%);
+    background: linear-gradient(160deg, rgba(59, 130, 246, 0.3) 0%, rgba(37, 99, 235, 0.12) 70%, transparent 100%);
     transform: skewX(-16deg);
     pointer-events: none;
     z-index: 0;
@@ -118,19 +120,20 @@ nav, main, footer {
 }
 
 .btn-ws-pill-solid {
-    background: var(--white);
-    color: var(--bg-abyss);
-    border: none;
+    background: linear-gradient(110deg, #2563EB, #3B82F6);
+    color: var(--white);
+    border: 1px solid rgba(99, 102, 241, 0.42);
     border-radius: 999px;
     padding: 0.72rem 1.85rem;
     font-weight: 700;
-    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.3);
+    box-shadow: 0 10px 25px rgba(37, 99, 235, 0.24);
     transition: all 0.22s ease;
 }
 
 .btn-ws-pill-solid:hover {
-    background: var(--cyan-bright);
-    color: var(--bg-abyss);
+    background: linear-gradient(110deg, #3B82F6, #6366F1);
+    color: var(--white);
+    box-shadow: 0 12px 30px rgba(99, 102, 241, 0.32);
     transform: translateY(-2px);
 }
 
@@ -147,7 +150,8 @@ nav, main, footer {
 
 .ws-stage-box:hover {
     transform: translateY(-5px);
-    border-color: var(--cyan-bright);
+    border-color: rgba(99, 102, 241, 0.72);
+    box-shadow: 0 25px 50px rgba(0, 0, 0, 0.36), 0 0 28px rgba(59, 130, 246, 0.16);
 }
 
 .ws-mini-tile {
@@ -220,7 +224,7 @@ nav, main, footer {
     background: rgba(6, 11, 25, 0.95);
     border-color: var(--cyan-bright);
     color: var(--white);
-    box-shadow: 0 0 0 0.22rem rgba(56, 189, 248, 0.14);
+    box-shadow: 0 0 0 0.22rem rgba(59, 130, 246, 0.18);
 }
 
 .ws-input option {
