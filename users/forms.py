@@ -8,6 +8,7 @@ from companies.models import Empresa
 from .models import Perfil
 
 User = get_user_model()
+MAX_PDF_SIZE = 5 * 1024 * 1024  # 5 MB
 
 
 class WaySmartPasswordResetForm(PasswordResetForm):
@@ -100,6 +101,8 @@ class RegistrationForm(forms.Form):
     terms = forms.BooleanField(
         label="Acepto los términos y condiciones",
     )
+
+    # Campos de Empresa
     business_name = forms.CharField(
         label="Razón social",
         max_length=200,
@@ -147,6 +150,26 @@ class RegistrationForm(forms.Form):
         choices=Empresa.TipoColaboracion.choices,
         widget=forms.Select(attrs={"class": "ws-input form-select"}),
     )
+    archivo_rut = forms.FileField(
+        label="RUT (PDF)",
+        required=False,
+        help_text="Solo archivo PDF (máx. 5 MB).",
+        widget=forms.FileInput(attrs={
+            "class": "ws-input form-control",
+            "accept": "application/pdf,.pdf",
+        }),
+    )
+    archivo_camara_comercio = forms.FileField(
+        label="Cámara de Comercio (PDF)",
+        required=False,
+        help_text="Solo archivo PDF (máx. 5 MB).",
+        widget=forms.FileInput(attrs={
+            "class": "ws-input form-control",
+            "accept": "application/pdf,.pdf",
+        }),
+    )
+
+    # Campos de Repartidor
     identification = forms.CharField(
         label="Número de identificación",
         max_length=30,
@@ -178,11 +201,46 @@ class RegistrationForm(forms.Form):
             raise forms.ValidationError("Ya existe una empresa registrada con este NIT.")
         return nit
 
+    def _validar_pdf(self, archivo):
+        if not archivo:
+            return archivo
+
+        nombre = (archivo.name or "").strip().lower()
+        content_type = (getattr(archivo, "content_type", "") or "").lower()
+
+        if not nombre.endswith(".pdf"):
+            raise ValidationError("Solo se permiten archivos con extensión .pdf.")
+
+        tipos_permitidos = {"application/pdf", "application/x-pdf"}
+        if content_type and content_type not in tipos_permitidos:
+            raise ValidationError("El archivo debe ser un PDF válido.")
+
+        if archivo.size > MAX_PDF_SIZE:
+            raise ValidationError("El PDF no puede superar 5 MB.")
+
+        try:
+            firma = archivo.read(5)
+            archivo.seek(0)
+        except Exception:
+            raise ValidationError("No se pudo leer el archivo. Intenta con otro PDF.")
+
+        if firma != b"%PDF-":
+            raise ValidationError("El archivo no es un PDF válido.")
+
+        return archivo
+
+    def clean_archivo_rut(self):
+        return self._validar_pdf(self.cleaned_data.get("archivo_rut"))
+
+    def clean_archivo_camara_comercio(self):
+        return self._validar_pdf(self.cleaned_data.get("archivo_camara_comercio"))
+
     def clean(self):
         cleaned_data = super().clean()
         role = cleaned_data.get("role")
-        role_fields = (
-            {
+
+        if role == Perfil.Rol.EMPRESA:
+            role_fields = {
                 "business_name": "La razón social es obligatoria.",
                 "nit": "El NIT es obligatorio.",
                 "business_address": "La dirección de la empresa es obligatoria.",
@@ -191,13 +249,15 @@ class RegistrationForm(forms.Form):
                 "legal_phone": "El teléfono del representante es obligatorio.",
                 "legal_email": "El correo del representante es obligatorio.",
                 "tipo_colaboracion": "Selecciona un tipo de colaboración.",
+                "archivo_rut": "Debes subir el RUT en PDF.",
+                "archivo_camara_comercio": "Debes subir el certificado de Cámara de Comercio en PDF.",
             }
-            if role == Perfil.Rol.EMPRESA
-            else {
+        else:
+            role_fields = {
                 "identification": "El número de identificación es obligatorio.",
                 "phone": "El teléfono es obligatorio.",
             }
-        )
+
         for field, error in role_fields.items():
             if not cleaned_data.get(field):
                 self.add_error(field, error)

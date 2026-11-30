@@ -45,7 +45,7 @@
                 <span class="ws-register-step"><i>03</i><b>Seguridad</b></span>
             </div>
 
-            <form method="post" novalidate class="ws-auth-form ws-registration-form">
+            <form method="post" enctype="multipart/form-data" novalidate class="ws-auth-form ws-registration-form">
                 {% csrf_token %}
                 <div class="ws-register-section-heading"><span>01</span><div><strong>Tu cuenta</strong><small>La información para identificarte en WaySmart.</small></div></div>
                 <div class="row g-3">
@@ -88,6 +88,18 @@
                                     </div>
                                     {% endif %}
                                 {% endfor %}
+                                <div class="col-md-6 ws-register-field">
+                                    <label for="{{ form.archivo_rut.id_for_label }}" class="form-label">{{ form.archivo_rut.label }}</label>
+                                    {{ form.archivo_rut }}
+                                    {% if form.archivo_rut.help_text %}<div class="form-text">{{ form.archivo_rut.help_text }}</div>{% endif %}
+                                    {{ form.archivo_rut.errors }}
+                                </div>
+                                <div class="col-md-6 ws-register-field">
+                                    <label for="{{ form.archivo_camara_comercio.id_for_label }}" class="form-label">{{ form.archivo_camara_comercio.label }}</label>
+                                    {{ form.archivo_camara_comercio }}
+                                    {% if form.archivo_camara_comercio.help_text %}<div class="form-text">{{ form.archivo_camara_comercio.help_text }}</div>{% endif %}
+                                    {{ form.archivo_camara_comercio.errors }}
+                                </div>
                             </div>
                         </div>
                     </div>
@@ -137,4 +149,22 @@
         </div>
     </div>
 </section>
+
+<script>
+    (() => {
+        const role = document.getElementById("id_role");
+        const groups = document.querySelectorAll("[data-registration-role]");
+        const updateRoleFields = () => {
+            groups.forEach((group) => {
+                const visible = group.dataset.registrationRole === role.value;
+                group.hidden = !visible;
+                group.querySelectorAll("input, select").forEach((input) => {
+                    input.disabled = !visible;
+                });
+            });
+        };
+        role.addEventListener("change", updateRoleFields);
+        updateRoleFields();
+    })();
+</script>
 {% endblock %}

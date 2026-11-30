@@ -5,6 +5,7 @@ from django.conf import settings
 from django.contrib import messages
 from django.contrib.auth import authenticate, get_user_model, login, logout
 from django.contrib.auth.mixins import LoginRequiredMixin, UserPassesTestMixin
+from django.core.files.storage import default_storage
 from django.core.mail import send_mail
 from django.db import transaction
 from django.shortcuts import redirect, render
@@ -12,7 +13,7 @@ from django.utils import timezone
 from django.views.generic import ListView
 
 from companies.models import Empresa
-from drivers.models import Repartidor
+from drivers.models import Documento, Repartidor
 
 from .forms import LoginForm, RegistrationForm
 from .models import Perfil
@@ -37,7 +38,8 @@ def registration_view(request):
     if request.user.is_authenticated:
         return redirigir_por_rol(request.user)
 
-    form = RegistrationForm(request.POST or None)
+    form = RegistrationForm(request.POST or None, request.FILES or None)
+
     if request.method == "POST" and form.is_valid():
         with transaction.atomic():
             user = User.objects.create_user(
@@ -52,8 +54,9 @@ def registration_view(request):
             perfil.rol = form.cleaned_data["role"]
             perfil.estado = Perfil.Estado.PENDIENTE
             perfil.save(update_fields=["rol", "estado", "fecha_actualizacion"])
+
             if perfil.rol == Perfil.Rol.EMPRESA:
-                Empresa.objects.create(
+                empresa = Empresa.objects.create(
                     usuario=user,
                     nombre=form.cleaned_data["business_name"],
                     nit=form.cleaned_data["nit"],
@@ -63,7 +66,28 @@ def registration_view(request):
                     representante_legal_telefono=form.cleaned_data["legal_phone"],
                     representante_legal_correo=form.cleaned_data["legal_email"],
                     tipo_colaboracion=form.cleaned_data["tipo_colaboracion"],
+                    estado=Empresa.Estado.PENDIENTE,
                 )
+
+                # Guardar RUT y Cámara de Comercio por separado
+                documentos_empresa = [
+                    ("rut", form.cleaned_data.get("archivo_rut")),
+                    ("camara_comercio", form.cleaned_data.get("archivo_camara_comercio")),
+                ]
+                for tipo_doc, archivo in documentos_empresa:
+                    if archivo:
+                        ruta = default_storage.save(
+                            f"empresas/documentos/{form.cleaned_data['nit']}_{tipo_doc}_{archivo.name}",
+                            archivo,
+                        )
+                        Documento.objects.create(
+                            tipo_documento=tipo_doc,
+                            url_archivo=ruta,
+                            estado=Documento.Estado.VIGENTE,
+                            usuario=user,
+                            empresa=empresa,
+                            entidad_tipo=Documento.EntidadTipo.EMPRESA,
+                        )
             else:
                 Repartidor.objects.create(
                     usuario=user,
@@ -130,9 +154,9 @@ def login_view(request):
         password = form.cleaned_data["password"]
         remember_me = form.cleaned_data.get("remember_me", False)
 
-        user_obj = User.objects.filter(email__iexact=email).first()
-
-        if user_obj is None:
+        try:
+            user_obj = User.objects.get(email__iexact=email)
+        except User.DoesNotExist:
             messages.error(request, "Correo o contraseña incorrectos.")
             return render(request, "users/login.html", {"form": form})
 
