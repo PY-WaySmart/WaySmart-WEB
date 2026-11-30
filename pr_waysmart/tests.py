@@ -39,6 +39,91 @@ class DashboardAccessTests(TestCase):
         self.assertEqual(response.status_code, 200)
         self.assertTemplateUsed(response, "dashboard.html")
         self.assertContains(response, "Centro de operaciones")
+        self.assertContains(response, "ws-hero-visual--company")
+        self.assertContains(response, "ESTADO DE SERVICIOS")
+        self.assertContains(response, "SEGUIMIENTO DE ENTREGAS")
+
+    def test_driver_dashboard_shows_route_and_shift_widgets(self):
+        driver = get_user_model().objects.create_user(
+            username="repartidor-demo",
+            email="repartidor@example.com",
+            password="test-pass123!",
+            is_active=True,
+        )
+        driver.perfil.rol = Perfil.Rol.REPARTIDOR
+        driver.perfil.save()
+        repartidor = Repartidor.objects.create(
+            usuario=driver,
+            nombres="Luis",
+            estado=Repartidor.Estado.APROBADO,
+        )
+        company_user = get_user_model().objects.create_user(
+            username="empresa-ruta-demo",
+            email="empresa-ruta@example.com",
+        )
+        empresa = Empresa.objects.create(
+            usuario=company_user,
+            nombre="Empresa de rutas",
+            nit="900123999",
+            direccion="Calle 10",
+            telefono_contacto="3000000000",
+            representante_legal_nombre="Ana",
+            representante_legal_telefono="3000000000",
+            representante_legal_correo="ana-ruta@example.com",
+            tipo_colaboracion=Empresa.TipoColaboracion.SOCIO,
+            estado=Empresa.Estado.APROBADO,
+        )
+        servicio = Servicio.objects.create(
+            empresa=empresa,
+            codigo_servicio="WS-DRIVER-1",
+            direccion_recogidas="Bodega central",
+        )
+        Asignacion.objects.create(
+            servicio=servicio,
+            repartidor=repartidor,
+            estado="Pendiente",
+        )
+        self.client.force_login(driver)
+
+        response = self.client.get(reverse("dashboard"))
+
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, "ws-hero-visual--driver")
+        self.assertContains(response, "Entregas completadas")
+        self.assertContains(response, "Servicios por aceptar")
+        self.assertContains(response, "Vehículo y ubicación")
+        self.assertContains(response, "WS-DRIVER-1")
+
+    def test_admin_dashboard_shows_network_overview(self):
+        admin = get_user_model().objects.create_user(
+            username="admin-demo",
+            email="admin@example.com",
+            password="test-pass123!",
+            is_staff=True,
+            is_active=True,
+        )
+        admin.perfil.rol = Perfil.Rol.ADMINISTRADOR
+        admin.perfil.save()
+        self.client.force_login(admin)
+
+        response = self.client.get(reverse("dashboard"))
+
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, "ws-dashboard--admin")
+        self.assertContains(response, "ws-hero-visual--admin")
+        self.assertContains(response, "SALUD DE LA OPERACIÓN")
+        self.assertContains(response, "Colas que requieren atención")
+
+    def test_staff_user_with_company_profile_gets_admin_dashboard(self):
+        self.user.is_staff = True
+        self.user.save(update_fields=["is_staff"])
+        self.client.force_login(self.user)
+
+        response = self.client.get(reverse("dashboard"))
+
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, "ws-hero-visual--admin")
+        self.assertContains(response, "Colas que requieren atención")
 
     def test_company_pages_render_with_role_scoped_lists(self):
         self.client.force_login(self.user)
