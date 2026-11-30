@@ -579,3 +579,76 @@ class UserAdminDeleteTests(TestCase):
         response = self.client.post(delete_url, {"post": "yes"})
         self.assertEqual(response.status_code, 200)
         self.assertTrue(user_model.objects.filter(pk=user.pk).exists())
+
+class EmpresaValidacionTests(TestCase):
+    """Issue 5.3 – Validación de vinculación de empresa (admin)."""
+
+    def setUp(self):
+        self.user = get_user_model().objects.create_user(
+            username="empresa-validacion",
+            email="validacion@example.com",
+            password="TestPass123!",
+            is_active=False,
+        )
+        self.user.perfil.rol = Perfil.Rol.EMPRESA
+        self.user.perfil.estado = Perfil.Estado.PENDIENTE
+        self.user.perfil.save()
+        self.empresa = Empresa.objects.create(
+            usuario=self.user,
+            nombre="Empresa pendiente",
+            nit="901234567",
+            direccion="Calle Validación 1",
+            telefono_contacto="3001112233",
+            representante_legal_nombre="Carlos Ruiz",
+            representante_legal_telefono="3001112233",
+            representante_legal_correo="carlos@empresa.com",
+            tipo_colaboracion=Empresa.TipoColaboracion.SOCIO,
+            estado=Empresa.Estado.PENDIENTE,
+        )
+
+    def test_aprobar_empresa_activa_estado_y_acceso(self):
+        self.empresa.aprobar()
+        self.empresa.refresh_from_db()
+        self.user.refresh_from_db()
+        self.user.perfil.refresh_from_db()
+
+        self.assertEqual(self.empresa.estado, Empresa.Estado.APROBADO)
+        self.assertIsNone(self.empresa.observacion_rechazo)
+        self.assertIsNotNone(self.empresa.fecha_validacion)
+        self.assertTrue(self.user.is_active)
+        self.assertEqual(self.user.perfil.estado, Perfil.Estado.ACTIVO)
+
+    def test_rechazar_empresa_requiere_motivo(self):
+        with self.assertRaises(ValueError):
+            self.empresa.rechazar("")
+
+        with self.assertRaises(ValueError):
+            self.empresa.rechazar("   ")
+
+        self.empresa.refresh_from_db()
+        self.assertEqual(self.empresa.estado, Empresa.Estado.PENDIENTE)
+
+    def test_rechazar_empresa_guarda_observacion(self):
+        self.empresa.rechazar("Documentos incompletos")
+        self.empresa.refresh_from_db()
+
+        self.assertEqual(self.empresa.estado, Empresa.Estado.RECHAZADO)
+        self.assertEqual(self.empresa.observacion_rechazo, "Documentos incompletos")
+        self.assertIsNotNone(self.empresa.fecha_validacion)
+
+    def test_empresa_aprobada_puede_solicitar_servicio(self):
+        self.empresa.aprobar()
+        self.client.force_login(self.user)
+
+        response = self.client.get(reverse("services:create"))
+        self.assertEqual(response.status_code, 200)
+
+    def test_empresa_pendiente_no_puede_solicitar_servicio(self):
+        self.user.is_active = True
+        self.user.save(update_fields=["is_active"])
+        self.user.perfil.estado = Perfil.Estado.ACTIVO
+        self.user.perfil.save(update_fields=["estado", "fecha_actualizacion"])
+        self.client.force_login(self.user)
+
+        response = self.client.get(reverse("services:create"))
+        self.assertRedirects(response, reverse("dashboard"))
