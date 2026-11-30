@@ -16,6 +16,7 @@ urlpatterns = [
     path("servicios/", include("services.urls")),
     path("rutas/", include("routes.urls")),
     path("pagos/", include("payments.urls")),
+    path("api/v1/", include("users.api_urls")),
 ]
 
 if settings.DEBUG:

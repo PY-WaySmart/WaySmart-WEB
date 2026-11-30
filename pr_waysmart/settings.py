@@ -21,6 +21,7 @@ INSTALLED_APPS = [
     "django.contrib.sessions",
     "django.contrib.messages",
     "django.contrib.staticfiles",
+    "rest_framework",
     "pr_waysmart",
     "users",
     "companies",
@@ -29,6 +30,14 @@ INSTALLED_APPS = [
     "routes",
     "payments",
 ]
+REST_FRAMEWORK = {
+    "DEFAULT_AUTHENTICATION_CLASSES": [
+        "rest_framework_simplejwt.authentication.JWTAuthentication",
+    ],
+    "DEFAULT_PERMISSION_CLASSES": [
+        "rest_framework.permissions.IsAuthenticated",
+    ],
+}
 UNFOLD = {
     "SITE_TITLE": "WaySmart Admin",
     "SITE_HEADER": "WaySmart",
