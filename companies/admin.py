@@ -1,3 +1,4 @@
+from django.conf import settings
 from django.contrib import admin, messages
 from django.http import HttpResponseRedirect
 from django.urls import reverse
@@ -31,7 +32,8 @@ class DocumentoEmpresaInline(admin.TabularInline):
         if not obj.url_archivo:
             return "—"
         return format_html(
-            '<a href="/media/{}" target="_blank" rel="noopener">Ver documento</a>',
+            '<a href="{}{}" target="_blank" rel="noopener">Ver documento</a>',
+            settings.MEDIA_URL,
             obj.url_archivo,
         )
 

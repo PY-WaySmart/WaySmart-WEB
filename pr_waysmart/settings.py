@@ -1,5 +1,6 @@
 from pathlib import Path
 
+import dj_database_url
 from decouple import Csv, config
 from django.templatetags.static import static
 
@@ -22,6 +23,7 @@ INSTALLED_APPS = [
     "django.contrib.messages",
     "django.contrib.staticfiles",
     "rest_framework",
+    "storages",  # django-storages
     "pr_waysmart",
     "users",
     "companies",
@@ -30,6 +32,7 @@ INSTALLED_APPS = [
     "routes",
     "payments",
 ]
+
 REST_FRAMEWORK = {
     "DEFAULT_AUTHENTICATION_CLASSES": [
         "rest_framework_simplejwt.authentication.JWTAuthentication",
@@ -38,6 +41,7 @@ REST_FRAMEWORK = {
         "rest_framework.permissions.IsAuthenticated",
     ],
 }
+
 UNFOLD = {
     "SITE_TITLE": "WaySmart Admin",
     "SITE_HEADER": "WaySmart",
@@ -103,11 +107,13 @@ TEMPLATES = [
 WSGI_APPLICATION = "pr_waysmart.wsgi.application"
 ASGI_APPLICATION = "pr_waysmart.asgi.application"
 
+# ========== BASE DE DATOS (Neon) ==========
 DATABASES = {
-    "default": {
-        "ENGINE": "django.db.backends.sqlite3",
-        "NAME": BASE_DIR / "db.sqlite3",
-    }
+    "default": dj_database_url.parse(
+        config("DATABASE_URL"),
+        conn_max_age=600,
+        conn_health_checks=True,
+    )
 }
 
 AUTH_PASSWORD_VALIDATORS = [
@@ -139,9 +145,36 @@ LOGIN_URL = "users:login"
 LOGIN_REDIRECT_URL = "home"
 LOGOUT_REDIRECT_URL = "users:login"
 
-MEDIA_URL = "media/"
-MEDIA_ROOT = BASE_DIR / "media"
+# ========== STORAGE (Supabase) ==========
+# Los archivos (PDF e imágenes) se suben automáticamente a Supabase
+STORAGES = {
+    "default": {
+        "BACKEND": "storages.backends.s3.S3Storage",
+        "OPTIONS": {
+            "access_key": config("AWS_ACCESS_KEY_ID"),
+            "secret_key": config("AWS_SECRET_ACCESS_KEY"),
+            "bucket_name": config("AWS_STORAGE_BUCKET_NAME"),
+            "endpoint_url": config("AWS_S3_ENDPOINT_URL"),
+            "region_name": config("AWS_S3_REGION_NAME", default="us-east-1"),
+            "default_acl": "public-read",
+            "querystring_auth": False,
+            "file_overwrite": False,
+            "addressing_style": "path",
+        },
+    },
+    "staticfiles": {
+        "BACKEND": "django.contrib.staticfiles.storage.StaticFilesStorage",
+    },
+}
 
+# URL pública de los archivos en Supabase
+MEDIA_URL = (
+    f"{config('SUPABASE_URL')}/storage/v1/object/public/"
+    f"{config('AWS_STORAGE_BUCKET_NAME')}/"
+)
+MEDIA_ROOT = ""  # ya no se usa almacenamiento local
+
+# ========== EMAIL ==========
 EMAIL_HOST_PASSWORD = config("EMAIL_HOST_PASSWORD", default="")
 EMAIL_BACKEND = config(
     "EMAIL_BACKEND",
