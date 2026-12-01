@@ -3,58 +3,307 @@
 {% block title %}Panel | WaySmart{% endblock %}
 
 {% block content %}
-<section class="container py-4 py-lg-5">
-    <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-end gap-3 mb-4">
-        <div>
-            <span class="font-mono-ws text-info text-uppercase">Centro de operaciones</span>
-            <h1 class="ws-hero-title h2 mb-2">Hola, {{ user.first_name|default:user.username }}</h1>
-            <p class="text-secondary mb-0">Consulta el estado de tu operación desde un solo lugar.</p>
-        </div>
-        <span class="ws-role-badge"><i class="bi bi-shield-check me-1"></i>{{ perfil.get_rol_display|default:"Administrador" }}</span>
-    </div>
-
+<section class="container py-4 py-lg-5 ws-dashboard ws-dashboard--{{ dashboard_variant }}">
     {% if rol == "empresa" %}
-        <div class="row g-3 mb-4">
-            <div class="col-sm-6 col-xl-3"><div class="ws-stat-card"><span class="ws-stat-icon"><i class="bi bi-building"></i></span><strong>{{ mis_empresas|length }}</strong><span>Empresas vinculadas</span></div></div>
-            <div class="col-sm-6 col-xl-3"><div class="ws-stat-card"><span class="ws-stat-icon"><i class="bi bi-box-seam"></i></span><strong>{{ servicios_count }}</strong><span>Servicios registrados</span></div></div>
-            <div class="col-sm-6 col-xl-3"><div class="ws-stat-card"><span class="ws-stat-icon"><i class="bi bi-truck"></i></span><strong>{{ repartidores_count }}</strong><span>Repartidores activos</span></div></div>
-            <div class="col-sm-6 col-xl-3"><div class="ws-stat-card"><span class="ws-stat-icon"><i class="bi bi-pin-map"></i></span><strong>{{ asignaciones_count }}</strong><span>Asignaciones</span></div></div>
+        <header class="ws-role-hero ws-role-hero--company mb-4" data-motion>
+            <div class="ws-role-hero-main">
+                <div class="ws-role-hero-copy">
+                    <span class="ws-eyebrow"><i class="bi bi-buildings"></i> Centro de operaciones · Empresa</span>
+                    <h1>Hola, {{ user.first_name|default:user.username }}</h1>
+                    <p>Todos tus envíos, sedes y servicios bajo control.</p>
+                </div>
+                <a class="btn btn-ws-pill-solid ws-role-hero-action" href="{% url 'services:create' %}">
+                    <i class="bi bi-plus-lg me-2"></i>Crear un servicio
+                </a>
+            </div>
+            <div class="ws-hero-visual ws-hero-visual--company" aria-hidden="true">
+                <span class="ws-visual-caption"><i class="bi bi-broadcast-pin"></i> RED DE ENTREGAS</span>
+                <span class="ws-role-emoji ws-role-emoji--company" aria-hidden="true">📦</span>
+                <svg viewBox="0 0 360 150" role="presentation">
+                    <path class="ws-map-grid" d="M0 37H360M0 75H360M0 113H360M45 0V150M105 0V150M165 0V150M225 0V150M285 0V150M345 0V150"/>
+                    <path class="ws-route-shadow" d="M28 112C83 109 77 48 137 67S194 118 233 73 286 36 332 46"/>
+                    <path class="ws-route-line" d="M28 112C83 109 77 48 137 67S194 118 233 73 286 36 332 46"/>
+                    <circle class="ws-route-node" cx="28" cy="112" r="6"/>
+                    <circle class="ws-route-node ws-route-node--end" cx="332" cy="46" r="7"/>
+                    <circle class="ws-route-runner" r="4"><animateMotion dur="5s" repeatCount="indefinite" path="M28 112C83 109 77 48 137 67S194 118 233 73 286 36 332 46"/></circle>
+                </svg>
+                <span class="ws-visual-chip"><i class="bi bi-box-seam"></i> {{ servicios_count }} servicios</span>
+            </div>
+            <div class="ws-hero-glow" aria-hidden="true"></div>
+        </header>
+
+        <div class="row g-3 mb-4 ws-company-metrics">
+            <div class="col-sm-6 col-xl-3"><article class="ws-stat-card" data-motion><span class="ws-stat-icon"><i class="bi bi-box-seam"></i></span><strong data-countup>{{ servicios_count }}</strong><span>Servicios registrados</span></article></div>
+            <div class="col-sm-6 col-xl-3"><article class="ws-stat-card" data-motion><span class="ws-stat-icon"><i class="bi bi-signpost-2"></i></span><strong data-countup>{{ asignaciones_count }}</strong><span>Envíos en seguimiento</span></article></div>
+            <div class="col-sm-6 col-xl-3"><article class="ws-stat-card" data-motion><span class="ws-stat-icon"><i class="bi bi-buildings"></i></span><strong data-countup>{{ mis_empresas|length }}</strong><span>Sedes vinculadas</span></article></div>
+            <div class="col-sm-6 col-xl-3"><article class="ws-stat-card" data-motion><span class="ws-stat-icon"><i class="bi bi-box2-heart"></i></span><strong data-countup>{{ entregas_pendientes }}</strong><span>Entregas pendientes</span></article></div>
         </div>
+
+        <section class="ws-status-board ws-status-board--company mb-4" data-motion>
+            <div class="ws-status-board-heading">
+                <span class="ws-eyebrow">ESTADO DE SERVICIOS</span>
+                <span class="ws-status-updated"><i class="bi bi-arrow-repeat"></i> Datos actuales</span>
+            </div>
+            <div class="ws-status-columns">
+                <div class="ws-status-column"><span><i class="ws-status-marker ws-status-marker--requested"></i>Solicitados</span><strong data-countup>{{ servicios_solicitados }}</strong></div>
+                <div class="ws-status-column"><span><i class="ws-status-marker ws-status-marker--active"></i>En proceso</span><strong data-countup>{{ servicios_en_proceso }}</strong></div>
+                <div class="ws-status-column"><span><i class="ws-status-marker ws-status-marker--complete"></i>Completados</span><strong data-countup>{{ servicios_completados }}</strong></div>
+                <div class="ws-status-column"><span><i class="ws-status-marker ws-status-marker--cancelled"></i>Cancelados</span><strong data-countup>{{ servicios_cancelados }}</strong></div>
+            </div>
+        </section>
+
+        <section class="ws-company-delivery-strip mb-4" data-motion>
+            <div class="ws-company-delivery-intro">
+                <span class="ws-eyebrow"><i class="bi bi-radar"></i> SEGUIMIENTO DE ENTREGAS</span>
+                <strong>El detalle de cada parada, en un solo lugar.</strong>
+                <span>{{ entregas_count }} destinos vinculados a tus servicios</span>
+            </div>
+            <div class="ws-company-delivery-stat"><span class="ws-delivery-orbit ws-delivery-orbit--route"><i class="bi bi-bicycle"></i></span><strong>{{ entregas_en_ruta }}</strong><span>En ruta</span></div>
+            <div class="ws-company-delivery-stat"><span class="ws-delivery-orbit ws-delivery-orbit--done"><i class="bi bi-check2"></i></span><strong>{{ entregas_completadas }}</strong><span>Entregadas</span></div>
+            <a class="ws-company-delivery-link" href="{% url 'routes:list' %}">Abrir seguimiento <i class="bi bi-arrow-up-right"></i></a>
+        </section>
+
         <div class="row g-4">
             <div class="col-lg-8">
-                <div class="ws-card p-4 h-100">
-                    <div class="ws-section-heading"><div><span class="font-mono-ws text-info">ACTIVIDAD</span><h2 class="h5 mb-0">Servicios recientes</h2></div><div class="d-flex gap-3"><a href="{% url 'services:list' %}" class="auth-link small">Ver todos</a><a href="{% url 'services:create' %}" class="auth-link small">Solicitar</a></div></div>
+                <section class="ws-card ws-dashboard-section h-100" data-motion>
+                    <div class="ws-section-heading">
+                        <div><span class="ws-eyebrow">TU OPERACIÓN</span><h2>Servicios recientes</h2></div>
+                        <a href="{% url 'services:list' %}" class="auth-link">Ver todos <i class="bi bi-arrow-right"></i></a>
+                    </div>
                     {% include "partials/service_rows.html" with services=mis_servicios %}
-                </div>
+                </section>
             </div>
-            <div class="col-lg-4"><div class="ws-card p-4 h-100 ws-gradient-card"><i class="bi bi-lightning-charge-fill text-info fs-2"></i><h2 class="h5 mt-3">Optimiza cada entrega</h2><p class="text-secondary small">Crea servicios, consulta rutas y monitorea el estado de tus entregas.</p><a href="{% url 'services:create' %}" class="btn btn-ws-pill-solid btn-sm">Solicitar servicio</a></div></div>
+            <div class="col-lg-4">
+                <aside class="ws-card ws-dashboard-section ws-company-side" data-motion>
+                    <span class="ws-side-icon"><i class="bi bi-buildings"></i></span>
+                    <span class="ws-eyebrow">EMPRESAS Y SEDES</span>
+                    <h2>Tu red, organizada.</h2>
+                    <p>Administra la información de tus empresas y revisa cómo avanzan tus entregas.</p>
+                    {% if empresa_solicitud_pendiente %}
+                        <div class="ws-company-review-note"><i class="bi bi-hourglass-split"></i><span>Tu registro está pendiente de validación.</span></div>
+                    {% endif %}
+                    <a href="{% url 'companies:list' %}" class="ws-dashboard-link"><i class="bi bi-building"></i><span>Gestionar empresas</span><i class="bi bi-arrow-up-right"></i></a>
+                    <a href="{% url 'routes:list' %}" class="ws-dashboard-link"><i class="bi bi-map"></i><span>Seguir envíos</span><i class="bi bi-arrow-up-right"></i></a>
+                    <a href="{% url 'services:create' %}" class="ws-dashboard-link"><i class="bi bi-plus-circle"></i><span>Solicitar otro servicio</span><i class="bi bi-arrow-up-right"></i></a>
+                </aside>
+            </div>
         </div>
+
     {% elif rol == "repartidor" %}
-        <div class="row g-3 mb-4">
-            <div class="col-sm-6 col-xl-3"><div class="ws-stat-card"><span class="ws-stat-icon"><i class="bi bi-clipboard-check"></i></span><strong>{{ asignaciones_count }}</strong><span>Asignaciones</span></div></div>
-            <div class="col-sm-6 col-xl-3"><div class="ws-stat-card"><span class="ws-stat-icon"><i class="bi bi-wallet2"></i></span><strong>{{ pagos_count }}</strong><span>Pagos registrados</span></div></div>
-            <div class="col-sm-6 col-xl-3"><div class="ws-stat-card"><span class="ws-stat-icon"><i class="bi bi-geo-alt"></i></span><strong>{{ mis_repartidores|length }}</strong><span>Perfil operativo</span></div></div>
-            <div class="col-sm-6 col-xl-3"><div class="ws-stat-card"><span class="ws-stat-icon"><i class="bi bi-truck"></i></span><strong>{{ mis_asignaciones|length }}</strong><span>Asignaciones recientes</span></div></div>
+        <header class="ws-role-hero ws-role-hero--driver mb-4" data-motion>
+            <div class="ws-role-hero-main">
+                <div class="ws-role-hero-copy">
+                    <span class="ws-eyebrow"><span class="ws-presence-dot"></span> Centro de operaciones · Repartidor</span>
+                    <h1>Tu ruta empieza aquí, {{ user.first_name|default:user.username }}.</h1>
+                    <p>Consulta asignaciones, revisa tu perfil y organiza tu jornada.</p>
+                </div>
+                <a class="btn btn-ws-pill-solid ws-role-hero-action" href="{% url 'routes:list' %}">
+                    <i class="bi bi-signpost-split me-2"></i>Ver mis rutas
+                </a>
+            </div>
+            <div class="ws-hero-visual ws-hero-visual--driver" aria-hidden="true">
+                <span class="ws-visual-caption"><i class="bi bi-compass"></i> TU JORNADA</span>
+                <span class="ws-role-emoji ws-role-emoji--driver" aria-hidden="true">🛵</span>
+                <div class="ws-route-steps">
+                    <span class="ws-route-step ws-route-step--done"><i class="bi bi-check-lg"></i></span>
+                    <span class="ws-route-track"><i></i></span>
+                    <span class="ws-route-step ws-route-step--current"><i class="bi bi-bicycle"></i></span>
+                    <span class="ws-route-track"><i></i></span>
+                    <span class="ws-route-step"><i class="bi bi-geo-alt"></i></span>
+                </div>
+                <div class="ws-route-labels"><span>Inicio</span><span>En ruta</span><span>Entrega</span></div>
+                <div class="ws-driver-visual-summary">                <strong data-countup>{{ asignaciones_activas }}</strong><span>asignaciones activas</span><i class="bi bi-arrow-up-right"></i></div>
+            </div>
+            <div class="ws-hero-glow" aria-hidden="true"></div>
+        </header>
+
+        <div class="ws-driver-shift mb-4" data-motion>
+            <div class="ws-driver-shift-item"><span class="ws-shift-icon"><i class="bi bi-lightning-charge"></i></span><div><strong>{{ asignaciones_activas }}</strong><span>En curso o aceptadas</span></div></div>
+            <div class="ws-driver-shift-divider"></div>
+            <div class="ws-driver-shift-item"><span class="ws-shift-icon ws-shift-icon--done"><i class="bi bi-check2-circle"></i></span><div><strong>{{ asignaciones_completadas }}</strong><span>Entregas completadas</span></div></div>
+            <div class="ws-driver-shift-divider"></div>
+            <a href="{% url 'drivers:list' %}" class="ws-driver-shift-cta"><i class="bi bi-person-gear"></i> Mantener perfil al día <i class="bi bi-arrow-right"></i></a>
         </div>
-        <div class="row g-4">
-            <div class="col-lg-8"><div class="ws-card p-4 h-100"><div class="ws-section-heading"><div><span class="font-mono-ws text-info">OPERACIÓN</span><h2 class="h5 mb-0">Asignaciones recientes</h2></div><a href="{% url 'routes:list' %}" class="auth-link small">Ver rutas</a></div>{% include "partials/assignment_rows.html" with assignments=mis_asignaciones %}</div></div>
-            <div class="col-lg-4"><div class="ws-card p-4 h-100"><span class="font-mono-ws text-info">ESTADO</span><h2 class="h5 mt-2">Listo para entregar</h2><p class="text-secondary small">Mantén tus datos y documentos actualizados para recibir nuevas asignaciones.</p><a href="{% url 'drivers:list' %}" class="btn btn-ws-pill-outline btn-sm">Ver perfil</a></div></div>
-        </div>
-    {% else %}
-        <div class="row g-3 mb-4">
-            <div class="col-sm-6 col-xl-3"><div class="ws-stat-card"><span class="ws-stat-icon"><i class="bi bi-people"></i></span><strong>{{ empresas_count|add:repartidores_count }}</strong><span>Usuarios operativos</span></div></div>
-            <div class="col-sm-6 col-xl-3"><div class="ws-stat-card"><span class="ws-stat-icon"><i class="bi bi-building"></i></span><strong>{{ empresas_count }}</strong><span>Empresas</span></div></div>
-            <div class="col-sm-6 col-xl-3"><div class="ws-stat-card"><span class="ws-stat-icon"><i class="bi bi-box-seam"></i></span><strong>{{ servicios_count }}</strong><span>Servicios</span></div></div>
-            <div class="col-sm-6 col-xl-3"><div class="ws-stat-card"><span class="ws-stat-icon"><i class="bi bi-cash-coin"></i></span><strong>{{ pagos_count }}</strong><span>Pagos</span></div></div>
-        </div>
-        <div class="ws-card p-4">
-            <div class="ws-section-heading"><div><span class="font-mono-ws text-info">ADMINISTRACIÓN</span><h2 class="h5 mb-0">Accesos rápidos</h2></div><a href="/admin/" class="btn btn-ws-pill-solid btn-sm">Abrir administración</a></div>
-            <div class="row g-3">
-                <div class="col-md-4"><a class="ws-quick-link" href="{% url 'users:list' %}"><i class="bi bi-person-lines-fill"></i><span>Gestionar usuarios</span><i class="bi bi-arrow-up-right"></i></a></div>
-                <div class="col-md-4"><a class="ws-quick-link" href="{% url 'companies:list' %}"><i class="bi bi-buildings"></i><span>Revisar empresas</span><i class="bi bi-arrow-up-right"></i></a></div>
-                <div class="col-md-4"><a class="ws-quick-link" href="{% url 'drivers:list' %}"><i class="bi bi-bicycle"></i><span>Revisar repartidores</span><i class="bi bi-arrow-up-right"></i></a></div>
+
+        <div class="row g-4 mb-4">
+            <div class="col-lg-7">
+                <section class="ws-driver-dispatch" data-motion>
+                    <div class="ws-section-heading">
+                        <div><span class="ws-eyebrow">BANDEJA DE ASIGNACIONES</span><h2>Servicios por aceptar</h2></div>
+                        <span class="ws-driver-queue-count">{{ asignaciones_por_aceptar|length }} pendientes</span>
+                    </div>
+                    {% for asignacion in asignaciones_por_aceptar %}
+                        <div class="ws-driver-offer">
+                            <span class="ws-driver-offer-icon"><i class="bi bi-box-seam"></i></span>
+                            <div class="ws-driver-offer-copy">
+                                <strong>{{ asignacion.servicio.codigo_servicio }}</strong>
+                                <span>{{ asignacion.servicio.empresa.nombre }} · {{ asignacion.servicio.direccion_recogidas }}</span>
+                            </div>
+                            <form method="post" action="{% url 'routes:update_assignment' asignacion.pk %}">
+                                {% csrf_token %}
+                                <input type="hidden" name="estado" value="Aceptada">
+                                <button class="btn btn-ws-pill-solid btn-sm" type="submit">Aceptar</button>
+                            </form>
+                        </div>
+                    {% empty %}
+                        <div class="ws-driver-dispatch-empty">
+                            <i class="bi bi-check2-circle"></i>
+                            <div><strong>Todo al día</strong><span>No tienes asignaciones pendientes de aceptar.</span></div>
+                        </div>
+                    {% endfor %}
+                    <a class="ws-driver-inline-link" href="{% url 'routes:list' %}">Ver todas mis asignaciones <i class="bi bi-arrow-right"></i></a>
+                </section>
+            </div>
+            <div class="col-lg-5">
+                <section class="ws-driver-field-card" data-motion>
+                    <div class="ws-section-heading">
+                        <div><span class="ws-eyebrow">PREPARACIÓN DE RUTA</span><h2>Vehículo y ubicación</h2></div>
+                        <i class="bi bi-crosshair ws-field-heading-icon"></i>
+                    </div>
+                    <div class="ws-driver-field-row">
+                        <span class="ws-field-icon"><i class="bi bi-truck-front"></i></span>
+                        <div><strong>{% if vehiculo_activo %}{{ vehiculo_activo.marca }} {{ vehiculo_activo.linea }} · {{ vehiculo_activo.placa }}{% elif vehiculos_pendientes %}Vehículo en validación{% else %}Registra tu vehículo{% endif %}</strong><span>{% if vehiculo_activo %}Vehículo activo para tu operación{% elif vehiculos_pendientes %}{{ vehiculos_pendientes }} solicitud{% if vehiculos_pendientes != 1 %}es{% endif %} pendiente{% if vehiculos_pendientes != 1 %}s{% endif %}{% else %}Necesario para completar tu perfil operativo{% endif %}</span></div>
+                        <a href="{% url 'drivers:mis_vehiculos' %}" aria-label="Gestionar vehículos"><i class="bi bi-arrow-up-right"></i></a>
+                    </div>
+                    <div class="ws-driver-field-row">
+                        <span class="ws-field-icon ws-field-icon--gps"><i class="bi bi-geo-alt"></i></span>
+                        <div><strong>{% if gps_al_dia %}Ubicación actualizada{% elif ultima_ubicacion %}Última ubicación registrada{% else %}Sin ubicación reciente{% endif %}</strong><span>{% if ultima_ubicacion %}{{ ultima_ubicacion.timestamp|date:"H:i · d M" }}{% else %}Se mostrará cuando exista un registro GPS{% endif %}</span></div>
+                        <span class="ws-gps-status {% if gps_al_dia %}is-current{% else %}is-idle{% endif %}"><i></i>{% if gps_al_dia %}Reciente{% else %}Inactiva{% endif %}</span>
+                    </div>
+                    <div class="ws-driver-field-actions">
+                        <a href="{% url 'drivers:mis_vehiculos' %}"><i class="bi bi-tools"></i>Gestionar vehículo</a>
+                        <a href="{% url 'drivers:profile' %}"><i class="bi bi-person-vcard"></i>Mi perfil</a>
+                    </div>
+                    <div class="ws-driver-stops">
+                        <div><span>Progreso de paradas</span><strong>{{ destinos_completados }} / {{ destinos_total }}</strong></div>
+                        <div class="ws-driver-stops-track" role="progressbar" aria-label="Progreso de entregas" aria-valuenow="{{ destinos_progress }}" aria-valuemin="0" aria-valuemax="100">
+                            <span style="width: {{ destinos_progress }}%"></span>
+                        </div>
+                        <small>{{ destinos_pendientes }} pendientes · {{ destinos_en_ruta }} en ruta</small>
+                    </div>
+                </section>
             </div>
         </div>
+
+        <div class="row g-4 align-items-stretch">
+            <div class="col-lg-8">
+                <section class="ws-card ws-dashboard-section ws-driver-routes h-100" data-motion>
+                    <div class="ws-section-heading">
+                        <div><span class="ws-eyebrow">TU JORNADA</span><h2>Asignaciones recientes</h2></div>
+                        <a href="{% url 'routes:list' %}" class="auth-link">Todas las rutas <i class="bi bi-arrow-right"></i></a>
+                    </div>
+                    {% include "partials/assignment_rows.html" with assignments=mis_asignaciones %}
+                </section>
+            </div>
+            <div class="col-lg-4">
+                <aside class="ws-driver-control" data-motion>
+                    <div class="ws-driver-control-top"><span class="ws-eyebrow">ESTADO DE CUENTA</span><span class="ws-presence-pill {% if repartidor_estado == 'aprobado' %}is-approved{% elif repartidor_estado == 'pendiente' %}is-pending{% elif repartidor_estado == 'rechazado' %}is-rejected{% endif %}"><span class="ws-presence-dot"></span>{% if repartidor_estado == 'aprobado' %}Perfil validado{% elif repartidor_estado == 'pendiente' %}En validación{% elif repartidor_estado == 'rechazado' %}Revisa tu perfil{% else %}Completa tu perfil{% endif %}</span></div>
+                    <div class="ws-driver-emblem"><i class="bi bi-bicycle"></i></div>
+                    <h2>Listo para moverte.</h2>
+                    <p>Mantén tus datos y documentos actualizados para recibir nuevas asignaciones.</p>
+                    <div class="ws-driver-numbers">
+                        <div><strong>{{ asignaciones_count }}</strong><span>Asignaciones</span></div>
+                        <div><strong>${{ pagos_pendientes_total|floatformat:0 }}</strong><span>Por recibir</span></div>
+                    </div>
+                    <a href="{% url 'drivers:list' %}" class="btn btn-ws-pill-solid w-100"><i class="bi bi-person-vcard me-2"></i>Revisar mi perfil</a>
+                    <a href="{% url 'payments:list' %}" class="ws-driver-secondary"><i class="bi bi-wallet2 me-2"></i>Consultar pagos<i class="bi bi-arrow-right ms-auto"></i></a>
+                    <div class="ws-driver-recent-payments">
+                        <span class="ws-eyebrow">MOVIMIENTOS RECIENTES</span>
+                        {% for pago in mis_pagos|slice:":2" %}
+                            <div><span><strong>${{ pago.monto_neto|floatformat:0 }}</strong><small>{{ pago.fecha_pago|date:"d M Y" }}</small></span><b class="ws-payment-state ws-payment-state--{{ pago.estado }}">{{ pago.get_estado_display }}</b></div>
+                        {% empty %}
+                            <small>Aún no hay pagos registrados.</small>
+                        {% endfor %}
+                    </div>
+                </aside>
+            </div>
+        </div>
+
+    {% else %}
+        <header class="ws-role-hero ws-role-hero--admin mb-4" data-motion>
+            <div class="ws-role-hero-main">
+                <div class="ws-role-hero-copy">
+                    <span class="ws-eyebrow"><i class="bi bi-command"></i> Centro de operaciones · Administración</span>
+                    <h1>Supervisión global, {{ user.first_name|default:user.username }}.</h1>
+                    <p>Una vista operativa de la red WaySmart para tomar acción con claridad.</p>
+                </div>
+                <a class="btn btn-ws-pill-solid ws-role-hero-action" href="/admin/">
+                    <i class="bi bi-sliders me-2"></i>Administración Django
+                </a>
+            </div>
+            <div class="ws-hero-visual ws-hero-visual--admin" aria-hidden="true">
+                <span class="ws-role-emoji ws-role-emoji--admin" aria-hidden="true">🌐</span>
+                <div class="ws-admin-radar"><span class="ws-radar-sweep"></span><i class="bi bi-globe-americas"></i><b class="ws-radar-point ws-radar-point--one"></b><b class="ws-radar-point ws-radar-point--two"></b><b class="ws-radar-point ws-radar-point--three"></b></div>
+                <span class="ws-visual-caption"><i class="bi bi-broadcast"></i> RED WAYSMART</span>
+                <span class="ws-visual-chip"><i class="bi bi-people"></i> {{ usuarios_count }} usuarios</span>
+            </div>
+            <div class="ws-hero-glow" aria-hidden="true"></div>
+        </header>
+
+        <div class="ws-admin-overview">
+            <div class="ws-admin-stat ws-admin-stat--featured" data-motion>
+                <span class="ws-eyebrow">ACTIVIDAD DE LA RED</span><strong data-countup>{{ servicios_count }}</strong><span>Servicios registrados</span>
+                <i class="bi bi-activity" aria-hidden="true"></i>
+            </div>
+            <div class="ws-admin-stat" data-motion><i class="bi bi-buildings"></i><strong data-countup>{{ empresas_count }}</strong><span>Empresas</span></div>
+            <div class="ws-admin-stat" data-motion><i class="bi bi-bicycle"></i><strong data-countup>{{ repartidores_count }}</strong><span>Repartidores</span></div>
+            <div class="ws-admin-stat" data-motion><i class="bi bi-signpost-split"></i><strong data-countup>{{ asignaciones_count }}</strong><span>Asignaciones</span></div>
+            <div class="ws-admin-stat" data-motion><i class="bi bi-wallet2"></i><strong data-countup>{{ pagos_count }}</strong><span>Pagos registrados</span></div>
+        </div>
+
+        <section class="ws-admin-watch mt-4" data-motion>
+            <div class="ws-admin-watch-copy">
+                <span class="ws-eyebrow">SALUD DE LA OPERACIÓN</span>
+                <h2>Una red. Una vista clara.</h2>
+                <p>Indicadores calculados con los registros actuales de WaySmart.</p>
+            </div>
+            <div class="ws-admin-watch-metric"><span class="ws-watch-icon ws-watch-icon--users"><i class="bi bi-person-check"></i></span><div><strong data-countup>{{ usuarios_activos_count }}</strong><span>Usuarios activos</span></div></div>
+            <div class="ws-admin-watch-metric"><span class="ws-watch-icon ws-watch-icon--pending"><i class="bi bi-hourglass-split"></i></span><div><strong data-countup>{{ perfiles_pendientes_count }}</strong><span>Perfiles pendientes</span></div><a href="{% url 'users:list' %}" aria-label="Revisar usuarios pendientes"><i class="bi bi-arrow-up-right"></i></a></div>
+            <div class="ws-admin-watch-metric"><span class="ws-watch-icon ws-watch-icon--routes"><i class="bi bi-signpost-2"></i></span><div><strong data-countup>{{ servicios_en_proceso }}</strong><span>Servicios en proceso</span></div></div>
+        </section>
+
+        <section class="ws-admin-review-queues mt-4" data-motion>
+            <div class="ws-section-heading">
+                <div><span class="ws-eyebrow">VALIDACIÓN Y CONTROL</span><h2>Colas que requieren atención</h2></div>
+                <span class="ws-review-total"><i class="bi bi-inboxes"></i> {{ empresas_pendientes|add:repartidores_pendientes|add:vehiculos_pendientes|add:pagos_pendientes }} pendientes</span>
+            </div>
+            <div class="ws-review-grid">
+                <a class="ws-review-item ws-review-item--company" href="{% url 'admin:companies_empresa_changelist' %}">
+                    <span class="ws-review-icon"><i class="bi bi-buildings"></i></span><span class="ws-review-copy"><strong>Empresas</strong><small>Solicitudes por validar</small></span><b data-countup>{{ empresas_pendientes }}</b><i class="bi bi-arrow-up-right ws-review-arrow"></i>
+                </a>
+                <a class="ws-review-item ws-review-item--driver" href="{% url 'admin:drivers_repartidor_changelist' %}">
+                    <span class="ws-review-icon"><i class="bi bi-person-badge"></i></span><span class="ws-review-copy"><strong>Repartidores</strong><small>Perfiles por validar</small></span><b data-countup>{{ repartidores_pendientes }}</b><i class="bi bi-arrow-up-right ws-review-arrow"></i>
+                </a>
+                <a class="ws-review-item ws-review-item--vehicle" href="{% url 'admin:drivers_vehiculo_changelist' %}">
+                    <span class="ws-review-icon"><i class="bi bi-truck-front"></i></span><span class="ws-review-copy"><strong>Vehículos</strong><small>Documentos por revisar</small></span><b data-countup>{{ vehiculos_pendientes }}</b><i class="bi bi-arrow-up-right ws-review-arrow"></i>
+                </a>
+                <a class="ws-review-item ws-review-item--payment" href="{% url 'admin:payments_pagorepartidor_changelist' %}">
+                    <span class="ws-review-icon"><i class="bi bi-cash-coin"></i></span><span class="ws-review-copy"><strong>Pagos</strong><small>Solicitudes pendientes</small></span><b data-countup>{{ pagos_pendientes }}</b><i class="bi bi-arrow-up-right ws-review-arrow"></i>
+                </a>
+            </div>
+            <div class="ws-review-footer"><span><i class="bi bi-wallet2"></i> Total pendiente de pago</span><strong>${{ pagos_pendientes_total|floatformat:0 }}</strong><a href="{% url 'payments:list' %}">Revisar pagos <i class="bi bi-arrow-right"></i></a></div>
+            <div class="ws-admin-live-row">
+                <a href="{% url 'routes:list' %}"><span class="ws-live-row-icon"><i class="bi bi-signpost-split"></i></span><span><strong>{{ asignaciones_pendientes }}</strong><small>Asignaciones pendientes</small></span><i class="bi bi-arrow-up-right"></i></a>
+                <a href="{% url 'routes:list' %}"><span class="ws-live-row-icon"><i class="bi bi-bicycle"></i></span><span><strong>{{ entregas_en_ruta }}</strong><small>Entregas en ruta</small></span><i class="bi bi-arrow-up-right"></i></a>
+            </div>
+        </section>
+
+        <section class="ws-admin-operations mt-4" data-motion>
+            <div class="ws-section-heading">
+                <div><span class="ws-eyebrow">CENTRO DE CONTROL</span><h2>Gestión operativa</h2></div>
+                <span class="ws-admin-tag"><i class="bi bi-shield-check me-1"></i>ADMINISTRADOR</span>
+            </div>
+            <div class="row g-3">
+                <div class="col-md-4"><a class="ws-admin-action ws-admin-action--users" href="{% url 'users:list' %}"><span><i class="bi bi-people"></i></span><strong>Usuarios</strong><small>Accesos y cuentas de la plataforma</small><i class="bi bi-arrow-up-right ws-admin-arrow"></i></a></div>
+                <div class="col-md-4"><a class="ws-admin-action ws-admin-action--companies" href="{% url 'companies:list' %}"><span><i class="bi bi-buildings"></i></span><strong>Empresas</strong><small>Organizaciones y sedes registradas</small><i class="bi bi-arrow-up-right ws-admin-arrow"></i></a></div>
+                <div class="col-md-4"><a class="ws-admin-action ws-admin-action--agreements" href="{% url 'admin:companies_convenio_changelist' %}"><span><i class="bi bi-file-earmark-text"></i></span><strong>Convenios</strong><small>Condiciones y acuerdos comerciales</small><i class="bi bi-arrow-up-right ws-admin-arrow"></i></a></div>
+                <div class="col-md-4"><a class="ws-admin-action ws-admin-action--drivers" href="{% url 'drivers:list' %}"><span><i class="bi bi-bicycle"></i></span><strong>Repartidores</strong><small>Perfiles y operación de entregas</small><i class="bi bi-arrow-up-right ws-admin-arrow"></i></a></div>
+                <div class="col-md-4"><a class="ws-admin-action ws-admin-action--vehicles" href="{% url 'admin:drivers_vehiculo_changelist' %}"><span><i class="bi bi-truck-front"></i></span><strong>Flota y documentos</strong><small>Validación de vehículos registrados</small><i class="bi bi-arrow-up-right ws-admin-arrow"></i></a></div>
+                <div class="col-md-4"><a class="ws-admin-action ws-admin-action--services" href="{% url 'services:list' %}"><span><i class="bi bi-box-seam"></i></span><strong>Servicios</strong><small>Solicitudes y actividad de envíos</small><i class="bi bi-arrow-up-right ws-admin-arrow"></i></a></div>
+                <div class="col-md-4"><a class="ws-admin-action ws-admin-action--routes" href="{% url 'routes:list' %}"><span><i class="bi bi-signpost-2"></i></span><strong>Asignaciones</strong><small>Seguimiento de rutas y entregas</small><i class="bi bi-arrow-up-right ws-admin-arrow"></i></a></div>
+                <div class="col-md-4"><a class="ws-admin-action ws-admin-action--payments" href="{% url 'payments:list' %}"><span><i class="bi bi-cash-stack"></i></span><strong>Pagos</strong><small>Consulta de pagos registrados</small><i class="bi bi-arrow-up-right ws-admin-arrow"></i></a></div>
+            </div>
+        </section>
     {% endif %}
 </section>
 {% endblock %}

@@ -3,48 +3,76 @@
 {% block title %}Iniciar sesión | WaySmart{% endblock %}
 
 {% block content %}
-<div class="auth-shell">
-    <div class="ws-card auth-card shadow-sm">
-        <div class="text-center mb-4">
-            <div class="text-info fs-2 mb-2"><i class="bi bi-geo-alt-fill"></i></div>
-            <h1 class="ws-hero-title h3 mb-1">Bienvenido a WaySmart</h1>
-            <p class="text-secondary mb-0">Inicia sesión para continuar</p>
+<section class="ws-auth-page ws-auth-page--login">
+    <aside class="ws-auth-story" data-motion>
+        <div class="ws-auth-brand"><span class="ws-auth-brand-icon"><i class="bi bi-geo-alt-fill"></i></span> WAYSMART</div>
+        <span class="ws-auth-kicker"><span class="ws-auth-live"></span> LOGÍSTICA QUE SE MUEVE CONTIGO</span>
+        <h1>Tu operación,<br><span>en camino.</span></h1>
+        <p>Un espacio claro para coordinar envíos, rutas y entregas sin perder el ritmo.</p>
+
+        <div class="ws-auth-art" aria-hidden="true">
+            <div class="ws-auth-art-orbit ws-auth-art-orbit--outer"></div>
+            <div class="ws-auth-art-orbit ws-auth-art-orbit--inner"></div>
+            <span class="ws-auth-art-emoji ws-auth-art-emoji--parcel">📦</span>
+            <span class="ws-auth-art-emoji ws-auth-art-emoji--bike">🛵</span>
+            <span class="ws-auth-art-emoji ws-auth-art-emoji--sparkle">✨</span>
+            <div class="ws-auth-art-route"><i></i><i></i><i></i></div>
+            <span class="ws-auth-art-pin"><i class="bi bi-geo-alt-fill"></i></span>
+            <div class="ws-auth-art-label"><span class="ws-auth-art-check"><i class="bi bi-check-lg"></i></span><span><small>RUTA EN MARCHA</small><strong>Todo conectado</strong></span><span class="ws-auth-art-signal"><i></i><i></i><i></i></span></div>
         </div>
 
-        <form method="post" action="{% url 'users:login' %}">
-            {% csrf_token %}
+        <div class="ws-auth-promise">
+            <div><i class="bi bi-lightning-charge-fill"></i><span>Rutas coordinadas</span></div>
+            <div><i class="bi bi-broadcast-pin"></i><span>Seguimiento simple</span></div>
+            <div><i class="bi bi-heart-fill"></i><span>Hecho para tu equipo</span></div>
+        </div>
+    </aside>
 
-            <div class="mb-3">
-                <label for="{{ form.email.id_for_label }}" class="form-label">Correo electrónico</label>
-                {{ form.email }}
-                {% if form.email.errors %}
-                    <div class="text-danger small mt-1">{{ form.email.errors }}</div>
-                {% endif %}
+    <div class="ws-auth-main" data-motion>
+        <div class="ws-auth-card">
+            <div class="ws-auth-card-heading">
+                <span class="ws-auth-card-icon"><i class="bi bi-person-check-fill"></i></span>
+                <span class="ws-auth-kicker">QUÉ BUENO VERTE</span>
+                <h2>Inicia sesión</h2>
+                <p>Continúa justo donde lo dejaste.</p>
             </div>
 
-            <div class="mb-3">
-                <label for="{{ form.password.id_for_label }}" class="form-label">Contraseña</label>
-                {{ form.password }}
-                {% if form.password.errors %}
-                    <div class="text-danger small mt-1">{{ form.password.errors }}</div>
-                {% endif %}
-            </div>
+            <form method="post" action="{% url 'users:login' %}" class="ws-auth-form">
+                {% csrf_token %}
 
-            <div class="d-flex justify-content-between align-items-center mb-4">
-                <div class="form-check">
-                    {{ form.remember_me }}
-                    <label for="{{ form.remember_me.id_for_label }}" class="form-check-label">Mantener sesión</label>
+                <div class="ws-auth-field">
+                    <label for="{{ form.email.id_for_label }}" class="form-label">Correo electrónico</label>
+                    <span class="ws-auth-input-icon"><i class="bi bi-envelope"></i></span>
+                    {{ form.email }}
+                    {% if form.email.errors %}
+                        <div class="text-danger small mt-1">{{ form.email.errors }}</div>
+                    {% endif %}
                 </div>
-                <a class="auth-link small" href="{% url 'users:password_reset' %}">¿Olvidaste tu contraseña?</a>
-            </div>
 
-            <button type="submit" class="btn btn-ws-pill-solid w-100">Iniciar sesión</button>
-        </form>
+                <div class="ws-auth-field">
+                    <label for="{{ form.password.id_for_label }}" class="form-label">Contraseña</label>
+                    <span class="ws-auth-input-icon"><i class="bi bi-lock"></i></span>
+                    {{ form.password }}
+                    <button class="ws-password-toggle" type="button" data-password-toggle="{{ form.password.id_for_label }}" aria-label="Mostrar contraseña" aria-pressed="false"><i class="bi bi-eye"></i></button>
+                    {% if form.password.errors %}
+                        <div class="text-danger small mt-1">{{ form.password.errors }}</div>
+                    {% endif %}
+                </div>
 
-        <p class="text-center text-secondary mt-4 mb-0 small">
-            ¿Aún no tienes cuenta?
-            <a class="auth-link" href="{% url 'users:register' %}">Crear cuenta</a>
-        </p>
+                <div class="ws-auth-options">
+                    <label class="ws-auth-remember">{{ form.remember_me }}<span>Mantener sesión</span></label>
+                    <a class="auth-link" href="{% url 'users:password_reset' %}">¿Olvidaste tu contraseña?</a>
+                </div>
+
+                <button type="submit" class="btn btn-ws-pill-solid ws-auth-submit">
+                    Entrar a mi espacio <i class="bi bi-arrow-right"></i>
+                </button>
+            </form>
+
+            <div class="ws-auth-divider"><span>¿Primera vez por aquí?</span></div>
+            <a href="{% url 'users:register' %}" class="ws-auth-create">Crear cuenta <i class="bi bi-arrow-up-right"></i></a>
+            <p class="ws-auth-footnote"><i class="bi bi-shield-lock"></i> Tu información se mantiene protegida.</p>
+        </div>
     </div>
-</div>
+</section>
 {% endblock %}

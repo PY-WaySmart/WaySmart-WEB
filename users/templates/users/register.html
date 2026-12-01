@@ -3,106 +3,153 @@
 {% block title %}Crear cuenta | WaySmart{% endblock %}
 
 {% block content %}
-<div class="auth-shell">
-    <div class="ws-card auth-card auth-card-wide">
-        <div class="text-center mb-4">
-            <div class="text-info fs-2 mb-2"><i class="bi bi-person-plus-fill"></i></div>
-            <h1 class="ws-hero-title h3 mb-1">Crea tu cuenta WaySmart</h1>
-            <p class="text-secondary mb-0">Únete como empresa o repartidor</p>
+<section class="ws-auth-page ws-auth-page--register">
+    <aside class="ws-auth-story ws-auth-story--register" data-motion>
+        <div class="ws-auth-brand"><span class="ws-auth-brand-icon"><i class="bi bi-geo-alt-fill"></i></span> WAYSMART</div>
+        <span class="ws-auth-kicker"><span class="ws-auth-live"></span> UN SOLO LUGAR, MUCHAS RUTAS</span>
+        <h1>Hagamos que<br><span>las cosas pasen.</span></h1>
+        <p>Crea tu espacio y conecta tu negocio o tu próxima ruta con una operación más sencilla.</p>
+
+        <div class="ws-auth-art ws-auth-art--register" aria-hidden="true">
+            <div class="ws-auth-art-orbit ws-auth-art-orbit--outer"></div>
+            <div class="ws-auth-art-orbit ws-auth-art-orbit--inner"></div>
+            <span class="ws-auth-art-emoji ws-auth-art-emoji--parcel">📦</span>
+            <span class="ws-auth-art-emoji ws-auth-art-emoji--bike">🛵</span>
+            <span class="ws-auth-art-emoji ws-auth-art-emoji--sparkle">💫</span>
+            <div class="ws-auth-art-route"><i></i><i></i><i></i></div>
+            <span class="ws-auth-art-pin"><i class="bi bi-geo-alt-fill"></i></span>
+            <div class="ws-auth-art-label"><span class="ws-auth-art-check"><i class="bi bi-check-lg"></i></span><span><small>BIENVENIDO A BORDO</small><strong>Vamos en equipo</strong></span><span class="ws-auth-art-signal"><i></i><i></i><i></i></span></div>
         </div>
 
-        <form method="post" novalidate>
-            {% csrf_token %}
-            <div class="row g-3">
-                <div class="col-md-6">
-                    <label for="{{ form.first_name.id_for_label }}" class="form-label">Nombre</label>
-                    {{ form.first_name }}
-                    {{ form.first_name.errors }}
-                </div>
-                <div class="col-md-6">
-                    <label for="{{ form.last_name.id_for_label }}" class="form-label">Apellidos</label>
-                    {{ form.last_name }}
-                    {{ form.last_name.errors }}
-                </div>
-                <div class="col-md-6">
-                    <label for="{{ form.username.id_for_label }}" class="form-label">Nombre de usuario</label>
-                    {{ form.username }}
-                    {{ form.username.errors }}
-                </div>
-                <div class="col-md-6">
-                    <label for="{{ form.email.id_for_label }}" class="form-label">Correo electrónico</label>
-                    {{ form.email }}
-                    {{ form.email.errors }}
-                </div>
-                <div class="col-12">
-                    <label for="{{ form.role.id_for_label }}" class="form-label">Tipo de cuenta</label>
-                    {{ form.role }}
-                    {{ form.role.errors }}
-                </div>
-                <div class="col-12" data-registration-role="empresa">
-                    <div class="ws-form-section">
-                        <h2 class="h5">Datos de la empresa</h2>
-                        <p class="text-secondary small">Se enviarán para validación administrativa.</p>
-                        <div class="row g-3">
-                            {% for field in form %}
-                                {% if field.name == "business_name" or field.name == "nit" or field.name == "business_address" or field.name == "business_phone" or field.name == "legal_name" or field.name == "legal_phone" or field.name == "legal_email" or field.name == "tipo_colaboracion" %}
-                                <div class="col-md-6">
-                                    <label for="{{ field.id_for_label }}" class="form-label">{{ field.label }}</label>
-                                    {{ field }}
-                                    {{ field.errors }}
-                                </div>
-                                {% endif %}
-                            {% endfor %}
-                        </div>
-                    </div>
-                </div>
-                <div class="col-12" data-registration-role="repartidor">
-                    <div class="ws-form-section">
-                        <h2 class="h5">Datos del repartidor</h2>
-                        <p class="text-secondary small">Completa tus datos de contacto para crear tu perfil.</p>
-                        <div class="row g-3">
-                            {% for field in form %}
-                                {% if field.name == "identification" or field.name == "phone" %}
-                                <div class="col-md-6">
-                                    <label for="{{ field.id_for_label }}" class="form-label">{{ field.label }}</label>
-                                    {{ field }}
-                                    {{ field.errors }}
-                                </div>
-                                {% endif %}
-                            {% endfor %}
-                        </div>
-                    </div>
-                </div>
-                <div class="col-md-6">
-                    <label for="{{ form.password.id_for_label }}" class="form-label">Contraseña</label>
-                    {{ form.password }}
-                    {{ form.password.errors }}
-                </div>
-                <div class="col-md-6">
-                    <label for="{{ form.password_confirmation.id_for_label }}" class="form-label">Confirmar contraseña</label>
-                    {{ form.password_confirmation }}
-                    {{ form.password_confirmation.errors }}
-                </div>
-                <div class="col-12">
-                    <div class="form-check">
-                        {{ form.terms }}
-                        <label for="{{ form.terms.id_for_label }}" class="form-check-label">Acepto los términos y condiciones</label>
-                    </div>
-                    {{ form.terms.errors }}
-                </div>
+        <div class="ws-auth-promise">
+            <div><i class="bi bi-buildings"></i><span>Para empresas</span></div>
+            <div><i class="bi bi-bicycle"></i><span>Para repartidores</span></div>
+            <div><i class="bi bi-stars"></i><span>Fácil de empezar</span></div>
+        </div>
+    </aside>
+
+    <div class="ws-auth-main ws-auth-main--register" data-motion>
+        <div class="ws-auth-card ws-auth-card--register">
+            <div class="ws-auth-card-heading ws-auth-card-heading--register">
+                <span class="ws-auth-card-icon"><i class="bi bi-person-add"></i></span>
+                <span class="ws-auth-kicker">TU CUENTA WAYSMART</span>
+                <h2>Empecemos por ti</h2>
+                <p>Unos datos y ya tienes tu espacio listo.</p>
             </div>
 
-            {{ form.non_field_errors }}
+            <div class="ws-register-steps" aria-label="Etapas del registro">
+                <span class="ws-register-step ws-register-step--active"><i>01</i><b>Tu cuenta</b></span>
+                <span class="ws-register-step-line"></span>
+                <span class="ws-register-step"><i>02</i><b>Tu perfil</b></span>
+                <span class="ws-register-step-line"></span>
+                <span class="ws-register-step"><i>03</i><b>Seguridad</b></span>
+            </div>
 
-            <button type="submit" class="btn btn-ws-pill-solid w-100 mt-4">Crear cuenta</button>
-        </form>
+            <form method="post" enctype="multipart/form-data" novalidate class="ws-auth-form ws-registration-form">
+                {% csrf_token %}
+                <div class="ws-register-section-heading"><span>01</span><div><strong>Tu cuenta</strong><small>La información para identificarte en WaySmart.</small></div></div>
+                <div class="row g-3">
+                    <div class="col-md-6 ws-register-field">
+                        <label for="{{ form.first_name.id_for_label }}" class="form-label">Nombre</label>
+                        {{ form.first_name }}
+                        {{ form.first_name.errors }}
+                    </div>
+                    <div class="col-md-6 ws-register-field">
+                        <label for="{{ form.last_name.id_for_label }}" class="form-label">Apellidos</label>
+                        {{ form.last_name }}
+                        {{ form.last_name.errors }}
+                    </div>
+                    <div class="col-md-6 ws-register-field">
+                        <label for="{{ form.username.id_for_label }}" class="form-label">Nombre de usuario</label>
+                        {{ form.username }}
+                        {{ form.username.errors }}
+                    </div>
+                    <div class="col-md-6 ws-register-field">
+                        <label for="{{ form.email.id_for_label }}" class="form-label">Correo electrónico</label>
+                        {{ form.email }}
+                        {{ form.email.errors }}
+                    </div>
+                    <div class="col-12 ws-register-field">
+                        <label for="{{ form.role.id_for_label }}" class="form-label">¿Cómo usarás WaySmart?</label>
+                        <span class="ws-register-role-icon"><i class="bi bi-person-workspace"></i></span>
+                        {{ form.role }}
+                        {{ form.role.errors }}
+                    </div>
+                    <div class="col-12" data-registration-role="empresa">
+                        <div class="ws-form-section">
+                            <div class="ws-register-section-heading"><span>02</span><div><strong>Datos de la empresa</strong><small>Se enviarán para validación administrativa.</small></div></div>
+                            <div class="row g-3">
+                                {% for field in form %}
+                                    {% if field.name == "business_name" or field.name == "nit" or field.name == "business_address" or field.name == "business_phone" or field.name == "legal_name" or field.name == "legal_phone" or field.name == "legal_email" or field.name == "tipo_colaboracion" %}
+                                    <div class="col-md-6 ws-register-field">
+                                        <label for="{{ field.id_for_label }}" class="form-label">{{ field.label }}</label>
+                                        {{ field }}
+                                        {{ field.errors }}
+                                    </div>
+                                    {% endif %}
+                                {% endfor %}
+                                <div class="col-md-6 ws-register-field">
+                                    <label for="{{ form.archivo_rut.id_for_label }}" class="form-label">{{ form.archivo_rut.label }}</label>
+                                    {{ form.archivo_rut }}
+                                    {% if form.archivo_rut.help_text %}<div class="form-text">{{ form.archivo_rut.help_text }}</div>{% endif %}
+                                    {{ form.archivo_rut.errors }}
+                                </div>
+                                <div class="col-md-6 ws-register-field">
+                                    <label for="{{ form.archivo_camara_comercio.id_for_label }}" class="form-label">{{ form.archivo_camara_comercio.label }}</label>
+                                    {{ form.archivo_camara_comercio }}
+                                    {% if form.archivo_camara_comercio.help_text %}<div class="form-text">{{ form.archivo_camara_comercio.help_text }}</div>{% endif %}
+                                    {{ form.archivo_camara_comercio.errors }}
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-12" data-registration-role="repartidor">
+                        <div class="ws-form-section">
+                            <div class="ws-register-section-heading"><span>02</span><div><strong>Datos del repartidor</strong><small>Tu información para conectar con nuevas entregas.</small></div></div>
+                            <div class="row g-3">
+                                {% for field in form %}
+                                    {% if field.name == "identification" or field.name == "phone" %}
+                                    <div class="col-md-6 ws-register-field">
+                                        <label for="{{ field.id_for_label }}" class="form-label">{{ field.label }}</label>
+                                        {{ field }}
+                                        {{ field.errors }}
+                                    </div>
+                                    {% endif %}
+                                {% endfor %}
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-12"><div class="ws-register-section-heading"><span>03</span><div><strong>Cuida tu cuenta</strong><small>Elige una contraseña segura para proteger tu espacio.</small></div></div></div>
+                    <div class="col-md-6 ws-register-field">
+                        <label for="{{ form.password.id_for_label }}" class="form-label">Contraseña</label>
+                        {{ form.password }}
+                        {{ form.password.errors }}
+                    </div>
+                    <div class="col-md-6 ws-register-field">
+                        <label for="{{ form.password_confirmation.id_for_label }}" class="form-label">Confirmar contraseña</label>
+                        {{ form.password_confirmation }}
+                        {{ form.password_confirmation.errors }}
+                    </div>
+                    <div class="col-12">
+                        <div class="form-check">
+                            {{ form.terms }}
+                            <label for="{{ form.terms.id_for_label }}" class="form-check-label">Acepto los términos y condiciones</label>
+                        </div>
+                        {{ form.terms.errors }}
+                    </div>
+                </div>
 
-        <p class="text-center text-secondary mt-4 mb-0 small">
-            ¿Ya tienes cuenta?
-            <a class="auth-link" href="{% url 'users:login' %}">Iniciar sesión</a>
-        </p>
+                {{ form.non_field_errors }}
+
+                <button type="submit" class="btn btn-ws-pill-solid ws-auth-submit mt-4">Crear mi cuenta <i class="bi bi-arrow-right"></i></button>
+            </form>
+
+            <p class="ws-auth-switch">¿Ya tienes cuenta? <a class="auth-link" href="{% url 'users:login' %}">Iniciar sesión</a></p>
+            <p class="ws-auth-footnote"><i class="bi bi-shield-lock"></i> Tu información se mantiene protegida.</p>
+        </div>
     </div>
-</div>
+</section>
+
 <script>
     (() => {
         const role = document.getElementById("id_role");

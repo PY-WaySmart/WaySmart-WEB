@@ -1,4 +1,4 @@
-# WaySmart v1.1.0
+# WaySmart v2.0.0
 ## Equipo
 
 Organización: `PY-WaySmart`.
@@ -36,6 +36,32 @@ python manage.py runserver
 - Los repartidores consultan sus asignaciones, las aceptan y las marcan como completadas; también pueden consultar sus pagos.
 - Las listas de empresas, repartidores, servicios, asignaciones y pagos se limitan según el rol autenticado.
 
+## API móvil (v1)
+
+La API REST está disponible bajo `/api/v1/` y usa JWT. Los endpoints iniciales son:
+
+| Método | Endpoint | Acceso | Propósito |
+|---|---|---|---|
+| `POST` | `/api/v1/auth/register/` | Público | Registrar empresa o repartidor; acepta JSON y `multipart/form-data` para archivos |
+| `POST` | `/api/v1/auth/token/` | Público | Iniciar sesión con `email` y `password`; devuelve `access` y `refresh` |
+| `POST` | `/api/v1/auth/token/refresh/` | Público | Obtener un nuevo `access` enviando `refresh` |
+| `GET` | `/api/v1/auth/me/` | JWT | Consultar el perfil autenticado |
+
+Para endpoints protegidos, enviar `Authorization: Bearer <access>`. El registro conserva el proceso actual: las cuentas quedan pendientes de aprobación y no pueden obtener tokens hasta estar activas. La API y las páginas web comparten las mismas validaciones de registro.
+
+Ejemplo de inicio de sesión:
+
+```json
+{
+  "email": "repartidor@example.com",
+  "password": "tu-contraseña"
+}
+```
+
+El registro de repartidor también acepta JSON. Debe incluir `first_name`, `last_name`, `username`, `email`, `role` (`repartidor`), `identification`, `phone`, `password`, `password_confirmation` y `terms: true`. Para empresas se envía `role: empresa`, los datos de empresa y los archivos `archivo_rut` y `archivo_camara_comercio` como `multipart/form-data`.
+
+La API móvil aún no incluye endpoints de asignaciones, entregas o geolocalización; se pueden agregar cuando se definan los flujos que necesita la app Android.
+
 Para validar cambios localmente:
 
 ```bash
@@ -44,7 +70,7 @@ python manage.py makemigrations --check --dry-run
 python manage.py test
 ```
 
-La optimización automática de rutas, el seguimiento GPS, los pagos electrónicos y la API para la aplicación móvil todavía requieren integración adicional.
+La optimización automática de rutas, el seguimiento GPS y los pagos electrónicos todavía requieren integración adicional.
 
 ## Ramas
 
